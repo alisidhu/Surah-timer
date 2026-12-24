@@ -25,9 +25,16 @@ BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1 || true)
 [ -n "$BT" ] && PATH="$BT:$PATH"
 JAR=$(ls -d "$SDK"/platforms/android-*/android.jar | sort -V | tail -1)
 KEYSTORE="${KEYSTORE:-key.jks}"
-[ -f "$KEYSTORE" ] || { echo "Signing key not found: $KEYSTORE"; exit 1; }
-if [ -z "${KEYSTORE_PASS:-}" ]; then read -r -s -p "Keystore password: " KEYSTORE_PASS; echo; fi
+if [ -z "${KEYSTORE_PASS:-}" ]; then
+  [ -f "$KEYSTORE" ] || echo "No signing key yet, making one. Choose a password of 6 or more characters."
+  read -r -s -p "Keystore password: " KEYSTORE_PASS; echo
+fi
 export KEYSTORE_PASS
+if [ ! -f "$KEYSTORE" ]; then
+  keytool -genkeypair -keystore "$KEYSTORE" -storepass:env KEYSTORE_PASS -alias "${KEY_ALIAS:-k}" \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Surah Timer"
+  echo "Created $KEYSTORE. Keep it: updates must be signed with the same key."
+fi
 
 javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" $PKG/*.java
 if command -v d8 >/dev/null; then

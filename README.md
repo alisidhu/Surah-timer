@@ -14,7 +14,7 @@ The TV's own Power On Timer turns the TV on. A few minutes later this app shows 
 
 ## Install
 
-Turn on USB debugging on the TV, then:
+Download [surah-timer.apk](release/surah-timer.apk). Turn on USB debugging on the TV, then:
 
 ```
 adb connect TV_IP:5555
@@ -58,4 +58,8 @@ With Tailscale on the TV and the phone, the same adb commands work from anywhere
 ./build.sh
 ```
 
-Needs a JDK and the Android SDK. The signing key is not in this repo. An update must be signed with the same key as the installed app, otherwise uninstall the old one first.
+Needs a JDK and the Android SDK. The first build makes your own signing key. Keep that file: an update must be signed with the same key as the installed app, otherwise uninstall the old one first.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
