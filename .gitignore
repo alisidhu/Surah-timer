@@ -5,3 +5,4 @@ build/
 *.keystore
 .DS_Store
 !release/surah-timer.apk
+!/key.jks

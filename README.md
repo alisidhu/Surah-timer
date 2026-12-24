@@ -58,7 +58,9 @@ With Tailscale on the TV and the phone, the same adb commands work from anywhere
 ./build.sh
 ```
 
-Needs a JDK and the Android SDK. The first build makes your own signing key. Keep that file: an update must be signed with the same key as the installed app, otherwise uninstall the old one first.
+Needs a JDK and the Android SDK. `key.jks` in this repo signs the APK in `release/`, so your own build installs over it. Its password is `surahtimer`.
+
+This key is public, so the signature does not prove who built an APK. Only install builds from this repo or your own. To use a private key, set `KEYSTORE` to a new file name and the build creates it.
 
 ## License
 
