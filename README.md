@@ -24,9 +24,24 @@ Other TVs may behave differently, so try Google Home first. What this app adds i
 - Turning the TV off is left to the viewer.
 - The app has no internet permission. It only checks whether a connection exists.
 
-## Install
+## Install without a computer
 
-Download [surah-timer.apk](release/surah-timer.apk). Turn on USB debugging on the TV, then:
+1. On the TV, install the free **Downloader** app from the Play Store.
+2. Open it and enter this address:
+   `github.com/alisidhu/surah-timer/raw/main/release/surah-timer.apk`
+3. Press Install. If the TV asks, allow Downloader to install apps.
+4. Open **Surah Timer** and follow the four steps. Each one shows a tick when it is done:
+   1. Choose the time.
+   2. Choose the Surah, or enter your own YouTube link.
+   3. Press Allow and turn Surah Timer on in the list. Android 9 and older skip this.
+   4. Open the TV settings and set the Power On Timer to the time shown.
+5. Turn the timer on and press **Test now**.
+
+The screen is in English and Urdu.
+
+## Install with adb
+
+Some TVs hide the permission in step 3. Then allow it once with adb. Turn on USB debugging on the TV and run:
 
 ```
 adb connect TV_IP:5555
@@ -35,11 +50,9 @@ adb shell appops set com.alisidhu.surahtimer SYSTEM_ALERT_WINDOW allow
 adb shell dumpsys deviceidle whitelist +com.alisidhu.surahtimer
 ```
 
-The first permission lets the app open the video by itself. Without it only the test button works. The app shows "Permission: OK" once it is set.
+## Set the time with adb
 
-## Set the time
-
-Use the buttons in the app, or adb. This sets 20:00 and turns the timer on:
+This sets 20:00 and turns the timer on:
 
 ```
 adb shell am start -n com.alisidhu.surahtimer/.MainActivity --ei hour 20 --ei minute 0

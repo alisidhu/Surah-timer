@@ -25,6 +25,13 @@ public class ClockTest {
         check(!Clock.due(n + 31 * minute, n, 0), "not after 30 minutes");
         check(!Clock.due(n - 1, n, 0), "not early");
 
+        check(Clock.tvOnMinute(20, 0) == 19 * 60 + 57, "TV turns on 3 minutes earlier");
+        check(Clock.tvOnMinute(0, 1) == 23 * 60 + 58, "TV time wraps past midnight");
+        check("12:05 AM".equals(Clock.clock12(5)) && "12:00 PM".equals(Clock.clock12(720))
+            && "7:57 PM".equals(Clock.clock12(1197)) && "19:57".equals(Clock.clock24(1197)), "clock text");
+        check(Clock.stepFive(13, 1) == 15 && Clock.stepFive(13, -1) == 10 && Clock.stepFive(55, 1) == 0
+            && Clock.stepFive(0, -1) == 55 && Clock.stepFive(10, -1) == 5, "five minute steps");
+
         String id = "-mqciYVx0_A";
         String[] good = {
             "https://youtu.be/" + id,

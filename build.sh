@@ -10,7 +10,7 @@ OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/classes"
 PKG=src/com/alisidhu/surahtimer
 
 if [ "${1:-}" = test ]; then
-  javac -d "$OUT/classes" $PKG/Clock.java tests/ClockTest.java
+  javac -encoding UTF-8 -d "$OUT/classes" $PKG/Clock.java tests/ClockTest.java
   exec java -cp "$OUT/classes" com.alisidhu.surahtimer.ClockTest
 fi
 
@@ -36,7 +36,7 @@ if [ ! -f "$KEYSTORE" ]; then
   echo "Created $KEYSTORE. Keep it: updates must be signed with the same key."
 fi
 
-javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" $PKG/*.java
+javac -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" $PKG/*.java
 if command -v d8 >/dev/null; then
   d8 --release --min-api 23 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 else

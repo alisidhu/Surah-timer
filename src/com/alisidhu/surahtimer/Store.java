@@ -29,6 +29,22 @@ final class Store {
     void setEnabled(boolean on) { prefs.edit().putBoolean("enabled", on).commit(); schedule(); }
     void setLink(String link) { prefs.edit().putString("link", link).commit(); }
 
+    int minuteOfDay() { return hour() * 60 + minute(); }
+
+    /** The TV's own timer has to be set by hand, so remember which time it was set for. */
+    boolean tvTimerDone() { return prefs.getInt("tvTimerFor", -1) == minuteOfDay(); }
+    void setTvTimerDone(boolean done) { prefs.edit().putInt("tvTimerFor", done ? minuteOfDay() : -1).commit(); }
+
+    boolean urdu() {
+        return prefs.getBoolean("urdu", "ur".equals(java.util.Locale.getDefault().getLanguage()));
+    }
+    void setUrdu(boolean on) { prefs.edit().putBoolean("urdu", on).commit(); }
+
+    /** Before Android 10 an app may open a screen by itself without any permission. */
+    boolean canOpenByItself() {
+        return android.os.Build.VERSION.SDK_INT < 29 || android.provider.Settings.canDrawOverlays(context);
+    }
+
     void schedule() {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent fire = PendingIntent.getBroadcast(context, 1,

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -13,6 +14,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.TextView;
 
@@ -24,14 +26,17 @@ public class PlayActivity extends Activity {
     private PowerManager.WakeLock lock;
     private TextView text;
     private long started;
+    private boolean urdu;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             long waited = SystemClock.elapsedRealtime() - started;
             if (waited >= MIN_WAIT_MS && (online() || waited >= MAX_WAIT_MS)) { play(); return; }
-            text.setText(waited < MIN_WAIT_MS
-                ? "Surah " + ((MIN_WAIT_MS - waited) / 1000 + 1) + " seconds mein shuru hogi\n\nRokne ke liye Back dabayein"
-                : "Internet ka intezar...\n\nRokne ke liye Back dabayein");
+            long left = (MIN_WAIT_MS - waited) / 1000 + 1;
+            text.setText((waited < MIN_WAIT_MS
+                ? (urdu ? "تلاوت " + left + " سیکنڈ میں شروع ہوگی" : "Recitation starts in " + left + " seconds")
+                : (urdu ? "انٹرنیٹ کا انتظار..." : "Waiting for the internet..."))
+                + "\n\n" + (urdu ? "روکنے کے لیے Back دبائیں" : "Press Back to cancel"));
             handler.postDelayed(this, 1000);
         }
     };
@@ -41,6 +46,7 @@ public class PlayActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
             | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
             | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        urdu = new Store(this).urdu();
         text = new TextView(this);
         text.setTextSize(32);
         text.setTextColor(0xFFFFFFFF);
@@ -68,9 +74,23 @@ public class PlayActivity extends Activity {
             startActivity(new Intent(v).setPackage("com.google.android.youtube.tv"));
         } catch (ActivityNotFoundException e) {
             try { startActivity(v); }
-            catch (ActivityNotFoundException none) { text.setText("YouTube app nahi mili"); return; }
+            catch (ActivityNotFoundException none) { text.setText(urdu ? "یوٹیوب ایپ نہیں ملی" : "YouTube is not installed"); return; }
         }
+        nudge(getApplicationContext(), 8000);
+        nudge(getApplicationContext(), 20000);
         finish();
+    }
+
+    /** YouTube can reopen a video that was left paused, so press Play when nothing is heard. */
+    private static void nudge(final Context app, long delay) {
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override public void run() {
+                AudioManager audio = (AudioManager) app.getSystemService(AUDIO_SERVICE);
+                if (audio.isMusicActive()) return;
+                audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY));
+                audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY));
+            }
+        }, delay);
     }
 
     @Override protected void onDestroy() {
