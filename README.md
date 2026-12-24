@@ -4,6 +4,18 @@ A small Android TV app that opens one YouTube video at the same time every day.
 
 The TV's own Power On Timer turns the TV on. A few minutes later this app shows a 12 second countdown and hands the video to YouTube. No phone, server or Google Home is needed.
 
+## Why not Google Home?
+
+If you have a Google Nest speaker or Home Assistant, you can probably do this without an app. Use that if you already have it.
+
+This app is for homes that only have an Android TV. On the Hisense TV it was built for:
+
+- The "Ask Google" action, which could ask for a video, found no supported device. It needs a device such as a Nest speaker.
+- The device actions covered things like power, volume and play or pause, but not opening a chosen video.
+- The scheduled power on and off actions ran in Google Home, but the TV did not respond.
+
+Other TVs may behave differently, so try Google Home first. What this app adds is simple: the exact video you chose, every day, with no speaker, server or phone.
+
 ## How it behaves
 
 - Waits up to 5 minutes for the network.
